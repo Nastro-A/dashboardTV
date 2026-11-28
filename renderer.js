@@ -189,34 +189,72 @@ warningDismissEl.addEventListener("click", () => {
   setConfigWarning(null);
 });
 
-// Keyboard navigation for modal Escape + arrow-key navigation across tiles
+// Keyboard navigation for modal (Escape + Left/Right) and arrow-key navigation across UI
 document.addEventListener("keydown", (event) => {
+  const isArrow = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key);
+
   if (!powerModalEl.hidden) {
     if (event.key === "Escape") {
       event.preventDefault();
       closePowerModal();
+    } else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      event.preventDefault();
+      const target = document.activeElement === powerCancelEl ? powerConfirmEl : powerCancelEl;
+      target.focus();
     }
     return;
   }
 
+  if (!isArrow) return;
+
   const tiles = Array.from(gridEl.querySelectorAll(".tile"));
-  if (tiles.length === 0) return;
+  if (tiles.length === 0) {
+    if (document.activeElement !== powerBtnEl) {
+      event.preventDefault();
+      powerBtnEl.focus();
+    }
+    return;
+  }
+
+  if (document.activeElement === powerBtnEl) {
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      tiles[0].focus();
+      tiles[0].scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }
+    return;
+  }
 
   const activeIndex = tiles.indexOf(document.activeElement);
-  if (activeIndex === -1) return;
+  if (activeIndex === -1) {
+    event.preventDefault();
+    tiles[0].focus();
+    tiles[0].scrollIntoView({ block: "nearest", behavior: "smooth" });
+    return;
+  }
 
   const gridStyle = window.getComputedStyle(gridEl);
-  const columns = gridStyle.gridTemplateColumns.split(" ").length || 1;
+  const columns = gridStyle.gridTemplateColumns.split(" ").filter(Boolean).length || 1;
   let nextIndex = activeIndex;
 
-  if (event.key === "ArrowRight") nextIndex = Math.min(tiles.length - 1, activeIndex + 1);
-  else if (event.key === "ArrowLeft") nextIndex = Math.max(0, activeIndex - 1);
-  else if (event.key === "ArrowDown") nextIndex = Math.min(tiles.length - 1, activeIndex + columns);
-  else if (event.key === "ArrowUp") nextIndex = Math.max(0, activeIndex - columns);
-  else return;
+  if (event.key === "ArrowRight") {
+    nextIndex = Math.min(tiles.length - 1, activeIndex + 1);
+  } else if (event.key === "ArrowLeft") {
+    nextIndex = Math.max(0, activeIndex - 1);
+  } else if (event.key === "ArrowDown") {
+    nextIndex = Math.min(tiles.length - 1, activeIndex + columns);
+  } else if (event.key === "ArrowUp") {
+    if (activeIndex < columns) {
+      event.preventDefault();
+      powerBtnEl.focus();
+      return;
+    }
+    nextIndex = activeIndex - columns;
+  }
 
   event.preventDefault();
   tiles[nextIndex].focus();
+  tiles[nextIndex].scrollIntoView({ block: "nearest", behavior: "smooth" });
 });
 
 // Expose a minimal UI API for future preload/IPC integration

@@ -3,7 +3,7 @@ import { ElectronBlocker } from "@ghostery/adblocker-electron"
 import { fileURLToPath } from "url"
 import { dirname, join } from "path"
 import { spawn } from "child_process"
-import { readFile, writeFile } from "fs/promises"
+import { readFile, writeFile, copyFile } from "fs/promises"
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = dirname(__filename)
@@ -102,8 +102,15 @@ function launchItem(item) {
 }
 
 async function readItems() {
-    const items = await readFile(join(__dirname, 'launcher.json'))
-    return JSON.parse(items)
+    const userConfigPath = join(app.getPath("userData"), 'launcher.json')
+    try {
+        const items = await readFile(userConfigPath)
+        return JSON.parse(items)
+    } catch (error) {
+        const launcherFile = join(__dirname, 'launcher.json')
+        await copyFile(launcherFile, userConfigPath)
+        return JSON.parse(await readFile(userConfigPath))
+    }
 }
 
 let blocker = null
@@ -123,8 +130,8 @@ try {
     app.whenReady().then(async () => {
         await initAdblocker()
         ipcMain.handle('powerOff', () => {
-            //spawn("systemctl poweroff")
-            spawn("notify-send", ["poweroff"])
+            spawn("systemctl poweroff")
+            //spawn("notify-send", ["poweroff"])
         })
         ipcMain.handle('readItems', readItems)
         ipcMain.handle('launchItem', (_event, item) => {
