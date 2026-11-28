@@ -130,7 +130,7 @@ try {
     app.whenReady().then(async () => {
         await initAdblocker()
         ipcMain.handle('powerOff', () => {
-            spawn("systemctl poweroff")
+            spawn("systemctl", ["poweroff"] )
             //spawn("notify-send", ["poweroff"])
         })
         ipcMain.handle('readItems', readItems)
