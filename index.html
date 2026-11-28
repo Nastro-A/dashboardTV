@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Launcher</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">Launcher</h1>
+          <span class="brand-subtitle" id="item-count">0 apps</span>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <div class="clock" aria-live="off">
+          <span class="clock-time" id="clock-time">--:--</span>
+          <span class="clock-date" id="clock-date">---</span>
+        </div>
+
+        <button
+          type="button"
+          class="power-btn"
+          id="power-btn"
+          aria-label="Power Off System"
+          title="Power Off"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path>
+            <line x1="12" y1="2" x2="12" y2="12"></line>
+          </svg>
+          <span>Power Off</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Non-intrusive Config Error Banner (hidden unless launcher.json has an error) -->
+    <div class="warning-banner" id="warning-banner" role="alert" hidden>
+      <div class="warning-content">
+        <svg class="warning-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+          <line x1="12" y1="9" x2="12" y2="13"></line>
+          <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+        <div class="warning-text">
+          <strong>Configuration Warning:</strong>
+          <span id="warning-message">Invalid launcher.json syntax. Retaining last valid configuration.</span>
+        </div>
+      </div>
+      <button type="button" class="warning-dismiss" id="warning-dismiss" aria-label="Dismiss warning">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Main Launcher Grid -->
+    <main class="launcher-main">
+      <div class="launcher-grid" id="launcher-grid" role="list" aria-label="Applications and websites"></div>
+
+      <div class="empty-state" id="empty-state" hidden>
+        <p class="empty-title">No items configured</p>
+        <p class="empty-subtitle">Add entries to <code>launcher.json</code> to display them here.</p>
+      </div>
+    </main>
+  </div>
+
+  <!-- Power Off Confirmation Modal -->
+  <div class="modal-backdrop" id="power-modal" role="dialog" aria-modal="true" aria-labelledby="power-modal-title" hidden>
+    <div class="modal-card">
+      <div class="modal-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path>
+          <line x1="12" y1="2" x2="12" y2="12"></line>
+        </svg>
+      </div>
+      <h2 class="modal-title" id="power-modal-title">Power Off System?</h2>
+      <p class="modal-description">
+        All open application windows will be closed and the computer will shut down.
+      </p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="power-cancel-btn">Cancel</button>
+        <button type="button" class="btn btn-danger" id="power-confirm-btn">Power Off</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Subtle Action Toast (visual feedback) -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>
