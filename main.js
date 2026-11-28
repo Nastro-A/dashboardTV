@@ -129,10 +129,17 @@ async function initAdblocker() {
 try {
     app.whenReady().then(async () => {
         await initAdblocker()
-        ipcMain.handle('powerOff', () => {
-            spawn("systemctl", ["poweroff"] )
-            //spawn("notify-send", ["poweroff"])
-        })
+        if (process.platform === "linux") {
+            ipcMain.handle('powerOff', () => {
+                spawn("systemctl", ["poweroff"])
+                //spawn("notify-send", ["poweroff"])
+            })
+        }
+        if (process.platform === "win32"){
+            ipcMain.handle('powerOff', () => {
+                spawn("shutdown", ["/s", "/t", "0"])
+            })
+        }
         ipcMain.handle('readItems', readItems)
         ipcMain.handle('launchItem', (_event, item) => {
             launchItem(item)
